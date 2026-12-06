@@ -55,6 +55,26 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Depuis android-v1.10.1, l'APK de release embarque le cœur Rust (crates/nartya-android),
+      # compilé par cargo-ndk ; sans lui, Gradle refuse le build release.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      - name: NDK du runner pour cargo-ndk
+        shell: bash
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          test -d "$NDK" || { echo "❌ NDK introuvable sur le runner"; exit 1; }
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "NDK : $NDK"
+
       - name: Install dependencies
         run: npm ci
 
